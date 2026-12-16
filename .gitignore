@@ -1,0 +1,28 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Testing
+/coverage
+/playwright-report/
+/test-results/
+
+# Misc
+.DS_Store
+*.pem
+npm-debug.log*
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+
+# Local-only planning & reference files (never committed)
+/research/
+/docs/
+/icm/
+/AGENTS.md
+/CONTEXT.md
