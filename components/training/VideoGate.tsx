@@ -89,7 +89,10 @@ export function VideoGate({ isPaused, onDone }: VideoGateProps) {
           onEnded={onDone}
           className="block h-full w-full rounded-[16px] bg-black object-contain"
         >
-          <source src="/media/demo-promo.webm" type="video/webm" />
+          <source
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/media/demo-promo.webm`}
+            type="video/webm"
+          />
         </video>
 
         {needsPlayOverlay ? (

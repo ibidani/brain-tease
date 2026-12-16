@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { GAME_REGISTRY } from '@/components/games/registry';
@@ -20,13 +20,14 @@ import { narrationController } from '@/lib/audio/narration';
 import { soundPlayer } from '@/lib/audio/sound';
 import { getStageConfig, getStageIndexById, STAGE_IDS } from '@/lib/demo/config';
 import { COPY } from '@/lib/demo/copy';
-import { LEVEL_META, LEVEL_ORDER } from '@/lib/demo/levels';
+import { isValidLevel, LEVEL_META, LEVEL_ORDER } from '@/lib/demo/levels';
 import { formatPercent, formatSeconds } from '@/lib/demo/scoring';
 import { useTrainingKeyboard } from '@/lib/engine/keyboard';
 import {
   derivePracticeSeed,
   deriveTutorialSeed,
   generateRandomSeed,
+  parseSeedParam,
 } from '@/lib/engine/seed';
 import type { EngineSummary, Level, StageId } from '@/lib/engine/types';
 import { useGameRuntime } from '@/lib/engine/useGameRuntime';
@@ -36,9 +37,6 @@ import { cn } from '@/lib/utils';
 
 export interface SingleGameRootProps {
   stageId: StageId;
-  level: Level;
-  initialSeed: number | null;
-  skipTutorial: boolean;
 }
 
 const OPTIONAL_FEEDBACK_MESSAGES = new Set<string>([
@@ -65,13 +63,14 @@ const DEFAULT_PRACTICE_GUIDANCE: Record<StageId, string> = {
   'frequent-passenger': COPY.games.busFaces.busGuidance,
 };
 
-export function SingleGameRoot({
-  stageId,
-  level,
-  initialSeed,
-  skipTutorial,
-}: SingleGameRootProps) {
+export function SingleGameRoot({ stageId }: SingleGameRootProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawLevel = searchParams.get('level');
+  const level: Level = rawLevel && isValidLevel(rawLevel) ? rawLevel : 'basic';
+  const initialSeed = parseSeedParam(searchParams.get('seed'));
+  const rawQuick = searchParams.get('quick');
+  const skipTutorial = rawQuick === '1' || rawQuick === 'true';
   const prefersReducedMotion = Boolean(useReducedMotion());
   const stageIndex = getStageIndexById(stageId);
 

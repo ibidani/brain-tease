@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useReducedMotion } from 'motion/react';
 import { GAME_REGISTRY } from '@/components/games/registry';
 import { StarfieldBackground } from '@/components/ui/StarfieldBackground';
@@ -14,6 +14,7 @@ import {
   derivePracticeSeed,
   deriveTutorialSeed,
   generateRandomSeed,
+  parseSeedParam,
 } from '@/lib/engine/seed';
 import type { EngineSummary, Level, StageId } from '@/lib/engine/types';
 import { useGameRuntime } from '@/lib/engine/useGameRuntime';
@@ -33,7 +34,6 @@ import { VideoGate } from './VideoGate';
 
 export interface TrainingRootProps {
   level: Level;
-  initialSeed: number | null;
 }
 
 const OPTIONAL_FEEDBACK_MESSAGES = new Set<string>([
@@ -60,8 +60,10 @@ const DEFAULT_PRACTICE_GUIDANCE: Record<StageId, string> = {
   'frequent-passenger': COPY.games.busFaces.busGuidance,
 };
 
-export function TrainingRoot({ level, initialSeed }: TrainingRootProps) {
+export function TrainingRoot({ level }: TrainingRootProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialSeed = parseSeedParam(searchParams.get('seed'));
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const phase = useTrainingStore((s) => s.phase);

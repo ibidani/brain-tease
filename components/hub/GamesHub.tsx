@@ -1,24 +1,32 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Clock, Keyboard, Mouse, Play, Sparkles, Zap } from 'lucide-react';
 import { STAGE_MEDALLION_BG, StageIntroArt } from '@/components/training/stageArt';
 import { Badge } from '@/components/ui/Badge';
 import { StarfieldBackground } from '@/components/ui/StarfieldBackground';
 import { getStagesForLevel } from '@/lib/demo/config';
 import { COPY } from '@/lib/demo/copy';
-import { LEVEL_META, LEVEL_ORDER } from '@/lib/demo/levels';
+import { isValidLevel, LEVEL_META, LEVEL_ORDER } from '@/lib/demo/levels';
+import { parseSeedParam } from '@/lib/engine/seed';
 import type { Level } from '@/lib/engine/types';
 import { cn } from '@/lib/utils';
 
-interface GamesHubProps {
-  initialLevel?: Level;
-  seedQuery?: string | null;
-}
+export function GamesHub() {
+  const searchParams = useSearchParams();
+  const rawLevel = searchParams.get('level');
+  const queryLevel: Level = rawLevel && isValidLevel(rawLevel) ? rawLevel : 'basic';
+  const parsedSeed = parseSeedParam(searchParams.get('seed'));
+  const seedQuery = parsedSeed !== null ? String(parsedSeed) : null;
 
-export function GamesHub({ initialLevel = 'basic', seedQuery = null }: GamesHubProps) {
-  const [selectedLevel, setSelectedLevel] = useState<Level>(initialLevel);
+  const [selectedLevel, setSelectedLevel] = useState<Level>(queryLevel);
+  useEffect(() => {
+    if (rawLevel && isValidLevel(rawLevel)) {
+      setSelectedLevel(rawLevel);
+    }
+  }, [rawLevel]);
   const stages = getStagesForLevel(selectedLevel);
   const levelMeta = LEVEL_META[selectedLevel];
   const seedSuffix = seedQuery ? `&seed=${encodeURIComponent(seedQuery)}` : '';

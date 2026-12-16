@@ -1,14 +1,17 @@
+'use client';
+
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { COPY } from '@/lib/demo/copy';
 import { LEVEL_META, LEVEL_ORDER } from '@/lib/demo/levels';
+import { parseSeedParam } from '@/lib/engine/seed';
 import { StarfieldBackground } from '@/components/ui/StarfieldBackground';
 import { LevelIllustration } from './LevelIllustrations';
 
-interface SelectScreenProps {
-  seedQuery: string | null;
-}
-
-export function SelectScreen({ seedQuery }: SelectScreenProps) {
+export function SelectScreen() {
+  const searchParams = useSearchParams();
+  const parsedSeed = parseSeedParam(searchParams.get('seed'));
+  const seedQuery = parsedSeed !== null ? String(parsedSeed) : null;
   return (
     <main className="relative flex min-h-dvh w-full flex-col items-center px-4 pb-8 text-center">
       <StarfieldBackground />
